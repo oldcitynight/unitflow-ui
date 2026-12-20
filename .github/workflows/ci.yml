@@ -1,0 +1,50 @@
+name: CI (3-OS Shared UI Resource)
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+      - name: Checkout sibling UnitFlowCore@main (for browser view-model asset tests)
+        uses: actions/checkout@v4
+        with:
+          repository: oldcitynight/UnitFlowCore
+          ref: main
+          path: UnitFlowCore
+          token: ${{ secrets.UNITFLOW_READ_TOKEN || github.token }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify pure resource contract
+        working-directory: repo
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            if (pkg.private !== true) throw new Error("unitflow-ui must remain private: true");
+            if (pkg.version !== undefined) throw new Error("unitflow-ui is an unversioned resource repo and must not declare version");
+            console.log("Verified pure resource contract:", pkg.name);
+          '
+      - name: Run unitflow-ui test suite
+        working-directory: repo
+        shell: bash
+        run: npm test

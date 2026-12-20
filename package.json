@@ -1,0 +1,44 @@
+{
+  "name": "unitflow-ui",
+  "private": true,
+  "description": "Shared cross-frontend UI resource suite, display paradigm, host aesthetic localization tokens, and zero-dependency Web UI console embedded by UnitFlow adapter repositories during CI and packaging",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "os": [
+    "linux",
+    "win32",
+    "darwin"
+  ],
+  "keywords": [
+    "unitflow",
+    "ui",
+    "workflow",
+    "visualization",
+    "web-ui",
+    "themes"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/oldcitynight/unitflow-ui.git"
+  },
+  "homepage": "https://github.com/oldcitynight/unitflow-ui#readme",
+  "bugs": {
+    "url": "https://github.com/oldcitynight/unitflow-ui/issues"
+  },
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "exports": {
+    ".": "./index.mjs",
+    "./paradigm": "./core/paradigm.mjs",
+    "./settings-schema": "./core/settings-schema.mjs",
+    "./themes": "./tokens/theme.mjs",
+    "./adapters/dsh": "./adapters/dsh-adapter.mjs",
+    "./web-assets": "./web/assets.mjs",
+    "./companion-server": "./server/companion-web-server.mjs",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}
